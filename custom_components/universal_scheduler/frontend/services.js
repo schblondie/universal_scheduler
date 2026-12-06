@@ -26,14 +26,31 @@ async function callWithFallback(callFactory, values) {
 }
 
 async function applySchedulerNow(hass, scheduler) {
-    // Get current time in minutes
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    let currentX;
+    if (scheduler.xAxisType === 'entity') {
+        const xAxisEntity = scheduler.xAxisEntity;
+        const entityState = hass?.states?.[xAxisEntity];
+        const rawXValue = entityState?.state;
+        const xValue = rawXValue !== undefined && rawXValue !== null
+            && !['unknown', 'unavailable'].includes(rawXValue)
+            && String(rawXValue).trim() !== ''
+            ? Number(rawXValue)
+            : NaN;
+        if (!xAxisEntity || !Number.isFinite(xValue)) {
+            throw new Error(`Cannot apply graph: X-axis entity "${xAxisEntity || '--'}" has no numeric state`);
+        }
 
-    // Get interpolated value at current time
+        const xMin = scheduler.xAxisMin ?? 0;
+        const xMax = scheduler.xAxisMax ?? 100;
+        currentX = Math.max(xMin, Math.min(xMax, xValue));
+    } else {
+        const now = new Date();
+        currentX = now.getHours() * 60 + now.getMinutes();
+    }
+
     const currentValue = (scheduler.stepToZero
         ? interpolateValueWithStepToMin
-        : interpolateValue)(currentMinutes, scheduler.points, scheduler.mode, scheduler.minY, scheduler.maxY);
+        : interpolateValue)(currentX, scheduler.points, scheduler.mode, scheduler.minY, scheduler.maxY);
 
     // Call appropriate service based on domain
     const domain = scheduler.domain;

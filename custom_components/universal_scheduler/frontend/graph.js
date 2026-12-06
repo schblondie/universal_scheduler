@@ -1080,10 +1080,10 @@ export class GraphHandler {
 
         const isEntityBased = graph.xAxisType === 'entity';
 
-        if (isEntityBased && hass) {
+        if (isEntityBased) {
             // Entity-based: show marker at current entity value
             const xAxisEntity = graph.xAxisEntity;
-            const entityState = hass.states?.[xAxisEntity];
+            const entityState = (hass || this.panel._hass)?.states?.[xAxisEntity];
 
             if (!entityState) {
                 marker.style.display = 'none';

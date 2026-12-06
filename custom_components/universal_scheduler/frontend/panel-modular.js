@@ -1672,6 +1672,14 @@ class UniversalSchedulerPanel extends HTMLElement {
             maxY: graph.maxY,
             points: graph.points,
             attribute: graph.attribute,
+            stepToZero: graph.stepToZero,
+            xAxisType: graph.xAxisType,
+            xAxisEntity: graph.xAxisEntity,
+            xAxisMin: graph.xAxisMin,
+            xAxisMax: graph.xAxisMax,
+        }).catch(err => {
+            console.error('Failed to apply graph value:', err);
+            alert('Failed to apply: ' + err.message);
         });
     }
 
