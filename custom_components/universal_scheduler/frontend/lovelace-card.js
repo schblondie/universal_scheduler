@@ -1200,6 +1200,8 @@ class UniversalSchedulerCard extends HTMLElement {
         };
 
         this._loadSchedulerData();
+        this._customCss = config.custom_css || '';
+        this._themeVars = config.theme_vars || null;
     }
 
     _checkEditMode() {
@@ -1387,7 +1389,7 @@ class UniversalSchedulerCard extends HTMLElement {
                 </div>
             </ha-card>
         `;
-
+        this._applyCustomCss();
         this._setupEventListeners();
         this._renderGraph();
         this._updateTimeMarker();
@@ -2841,6 +2843,28 @@ class UniversalSchedulerCard extends HTMLElement {
             }
         } else {
             nextEl.textContent = '--';
+        }
+    }
+
+    _applyCustomCss() {
+        if (this._themeVars && typeof this._themeVars === 'object') {
+            for (const [k, v] of Object.entries(this._themeVars)) {
+                this.style.setProperty(k.startsWith('--') ? k : `--${k}`, String(v));
+            }
+        }
+        if (!this.shadowRoot) return;
+        let styleEl = this.shadowRoot.getElementById('us-custom-css');
+        if (!this._customCss) {
+            if (styleEl) styleEl.remove();
+            return;
+        }
+        if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = 'us-custom-css';
+            this.shadowRoot.appendChild(styleEl);
+        }
+        if (styleEl.textContent !== this._customCss) {
+            styleEl.textContent = this._customCss;
         }
     }
 
